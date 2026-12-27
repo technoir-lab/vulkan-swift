@@ -21,14 +21,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Resolve Vulkan SDK version
         id: sdk-version
         run: echo "version=$(jq -r .sdkVersion Config/config.json)" >> "$GITHUB_OUTPUT"
 
       - name: Install Vulkan SDK
-        uses: technoir-lab/install-vulkan-sdk@v1.4.1
+        uses: technoir-lab/install-vulkan-sdk@96496738af50493396eff848b1492b5f3a3c84b7 # v1.4.1
         with:
           version: ${{ steps.sdk-version.outputs.version }}
           components: com.lunarg.vulkan.volk com.lunarg.vulkan.ios
@@ -47,7 +47,7 @@ jobs:
         run: make ci
 
       - name: Create release
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: Dist/*.zip
           tag_name: ${{ github.ref_name }}
