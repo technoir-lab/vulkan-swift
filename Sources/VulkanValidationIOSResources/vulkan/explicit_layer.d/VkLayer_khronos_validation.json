@@ -5,7 +5,7 @@
         "prefix": "vvl",
         "type": "GLOBAL",
         "library_path": "../../../Frameworks/VkLayer_khronos_validation.framework/VkLayer_khronos_validation",
-        "api_version": "1.4.363",
+        "api_version": "1.4.370",
         "implementation_version": "1",
         "description": "Khronos Validation Layer",
         "introduction": "The main, comprehensive Khronos validation layer.\n\nVulkan is an Explicit API, enabling direct control over how GPUs actually work. By design, minimal error checking is done inside a Vulkan driver. Applications have full control and responsibility for correct operation. Any errors in how Vulkan is used can result in a crash. \n\nThe Khronos Validation Layer can be enabled to assist development by enabling developers to verify their applications correctly use the Vulkan API.",
@@ -62,6 +62,11 @@
                 "entrypoints": [
                     "vkGetPhysicalDeviceToolPropertiesEXT"
                 ]
+            },
+            {
+                "name": "VK_EXT_frame_boundary",
+                "spev_version": "1",
+                "entrypoints": []
             }
         ],
         "features": {
@@ -1108,6 +1113,27 @@
                                     }
                                 },
                                 {
+                                    "key": "syncval_defer_full_validation",
+                                    "label": "Defer full validation",
+                                    "description": "Defer full validation. Trigger validation after GPU work completes, during submission retirement. Has no effect when full validation is disabled.",
+                                    "type": "BOOL",
+                                    "default": false,
+                                    "view": "HIDDEN",
+                                    "dependence": {
+                                        "mode": "ALL",
+                                        "settings": [
+                                            {
+                                                "key": "validate_sync",
+                                                "value": true
+                                            },
+                                            {
+                                                "key": "syncval_full_validation",
+                                                "value": true
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
                                     "key": "syncval_submit_time_validation",
                                     "label": "Submit-time validation (deprecated)",
                                     "description": "Deprecated, use Full validation instead. When present it sets Full validation.",
@@ -1457,6 +1483,22 @@
                                     "key": "gpuav_safe_mode",
                                     "label": "Safe Mode",
                                     "description": "Will have GPU-AV try and prevent crashes, but will be much slower to validate. If using Safe Mode, consider using selective shader instrumentation, to only instrument the shaders/pipelines causing issues.",
+                                    "type": "BOOL",
+                                    "default": false,
+                                    "dependence": {
+                                        "mode": "ALL",
+                                        "settings": [
+                                            {
+                                                "key": "gpuav_enable",
+                                                "value": true
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "key": "gpuav_shader_abort",
+                                    "label": "Shader Abort",
+                                    "description": "Uses VK_KHR_shader_abort to report first faulty instruction found by shader instrumentation, and stops the corresponding GPU command execution. Shader abort deliberately causes a device loss (VK_ERROR_DEVICE_LOST).",
                                     "type": "BOOL",
                                     "default": false,
                                     "dependence": {
@@ -1893,76 +1935,61 @@
                                     }
                                 },
                                 {
-                                    "key": "gpuav_scoped",
+                                    "key": "gpuav_select_instrumented_shaders",
                                     "label": "Scoped GPU-AV",
-                                    "description": "Reduce the scope of GPU-AV allowing it to be must faster.",
-                                    "type": "GROUP",
-                                    "expanded": false,
-                                    "platforms": [
-                                        "WINDOWS",
-                                        "LINUX",
-                                        "MACOS",
-                                        "ANDROID"
-                                    ],
+                                    "description": "When turned on, only selected shaders will be instrumented. Shader selection can be done by:\n- passing a VkValidationFeaturesEXT struct in the pNext of VkShaderModuleCreateInfo/VkPipelineShaderStageCreateInfo/vkCreateShadersEXT pNext\n- using a pattern matching a shader/pipeline debug name.\n- Providing a CDL dump file to parse the debug names from it.",
+                                    "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/main/docs/gpu_av_scoped.md",
+                                    "type": "BOOL",
+                                    "default": false,
+                                    "dependence": {
+                                        "mode": "ALL",
+                                        "settings": [
+                                            {
+                                                "key": "gpuav_enable",
+                                                "value": true
+                                            }
+                                        ]
+                                    },
                                     "settings": [
                                         {
-                                            "key": "gpuav_select_instrumented_shaders",
-                                            "label": "Selective Instrument Shaders",
-                                            "description": "When turned on, shaders are NOT instrumented unless selected. This can be done by:\n- passing a VkValidationFeaturesEXT struct in the pNext of VkShaderModuleCreateInfo/VkPipelineShaderStageCreateInfo/vkCreateShadersEXT pNext\n- using a regex matching a shader/pipeline debug name.\n- Providing a CDL dump file to parse the debug names from it.",
-                                            "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/main/docs/gpu_av_scoped.md",
-                                            "type": "BOOL",
-                                            "default": false,
+                                            "key": "gpuav_shaders_to_instrument",
+                                            "label": "Shader/pipeline name patterns",
+                                            "description": "Any shader or pipeline library debug name (set with vkSetDebugUtilsObjectNameEXT) fully matching any listed pattern will be instrumented when creating pipelines with those shaders or libraries. In a pattern, '*' matches any sequence of characters (including none), every other character is matched literally. For instance `foo` will only match for `foo`, `foo*` with every name starting with `foo`, `*foo*` every name containing `foo`. Warning: instrumentation being performed at final pipeline creation time, if shaders modules have already been destroyed at this step (possible when using pipeline libraries), they won't be found by this name selection system. In this case, consider naming pipeline libraries instead.",
+                                            "type": "LIST",
+                                            "default": [],
                                             "dependence": {
                                                 "mode": "ALL",
                                                 "settings": [
                                                     {
                                                         "key": "gpuav_enable",
                                                         "value": true
+                                                    },
+                                                    {
+                                                        "key": "gpuav_select_instrumented_shaders",
+                                                        "value": true
                                                     }
                                                 ]
-                                            },
-                                            "settings": [
-                                                {
-                                                    "key": "gpuav_shaders_to_instrument",
-                                                    "label": "Shader/pipeline name regexes",
-                                                    "description": "Any shader or pipeline library debug name (set with vkSetDebugUtilsObjectNameEXT) fully matching any listed regular expression will be instrumented when creating pipelines with those shaders or libraries. Regex grammar: Modified ECMAScript. No support for shader objects yet. Warning: instrumentation being performed at final pipeline creation time, if shaders modules have already been destroyed at this step (possible when using pipeline libraries), they won't be found by this regex selection system. In this case, consider naming pipeline libraries instead.",
-                                                    "type": "LIST",
-                                                    "default": [],
-                                                    "dependence": {
-                                                        "mode": "ALL",
-                                                        "settings": [
-                                                            {
-                                                                "key": "gpuav_enable",
-                                                                "value": true
-                                                            },
-                                                            {
-                                                                "key": "gpuav_select_instrumented_shaders",
-                                                                "value": true
-                                                            }
-                                                        ]
+                                            }
+                                        },
+                                        {
+                                            "key": "gpuav_cdl_dump_path",
+                                            "label": "CDL dump file",
+                                            "description": "Path to a Crash Diagnostic Layer (CDL) dump file. Pipeline names found in this file will be selected for instrumentation.",
+                                            "type": "LOAD_FILE",
+                                            "default": "",
+                                            "dependence": {
+                                                "mode": "ALL",
+                                                "settings": [
+                                                    {
+                                                        "key": "gpuav_enable",
+                                                        "value": true
+                                                    },
+                                                    {
+                                                        "key": "gpuav_select_instrumented_shaders",
+                                                        "value": true
                                                     }
-                                                },
-                                                {
-                                                    "key": "gpuav_cdl_dump_path",
-                                                    "label": "CDL dump file",
-                                                    "description": "Path to a Crash Diagnostic Layer (CDL) dump file. Pipeline names found in this file will be selected for instrumentation.",
-                                                    "type": "LOAD_FILE",
-                                                    "default": "",
-                                                    "dependence": {
-                                                        "mode": "ALL",
-                                                        "settings": [
-                                                            {
-                                                                "key": "gpuav_enable",
-                                                                "value": true
-                                                            },
-                                                            {
-                                                                "key": "gpuav_select_instrumented_shaders",
-                                                                "value": true
-                                                            }
-                                                        ]
-                                                    }
-                                                }
-                                            ]
+                                                ]
+                                            }
                                         }
                                     ]
                                 },

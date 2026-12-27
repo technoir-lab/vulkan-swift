@@ -24,7 +24,7 @@ let artifactsDirectory = localArtifactsDirectory()
 // Scripts/release.sh. sdkVersion mirrors the SDK version from the central
 // configuration so both values appear exactly once per binary URL.
 let packageVersion = "1.1.0"
-let sdkVersion = "1.4.363.0"
+let sdkVersion = "1.4.370.0"
 let repository = "https://github.com/technoir-lab/vulkan-swift"
 
 func binaryTarget(
@@ -61,32 +61,32 @@ let package = Package(
         binaryTarget(
             name: "VulkanLoaderMacOS",
             localPath: "VulkanLoader-macos.xcframework",
-            checksum: "7cff8b34d40733f5fa5f135f1843d5f2598ed398c584c9a138946c584e58a9b5"
+            checksum: "435ec50301e9129e51edd3903673c9a01509821de240c0eee34b99f151e7cb97"
         ),
         binaryTarget(
             name: "VulkanLoaderIOS",
             localPath: "VulkanLoader-ios.xcframework",
-            checksum: "dcccf64bbf9f12ad6be7b9a164af3e5f7792f634793ce1bbda76ee94832891fa"
+            checksum: "2ba2e1848201f9d18e2a2f35f88e2b5e72e2ceb2e46453d13b6af5e1d0d3b93e"
         ),
         binaryTarget(
             name: "KosmicKrisp",
             localPath: "KosmicKrisp.xcframework",
-            checksum: "3c6796f2b9edb7091c7986349ec84d0e61590cb0afd038278ccd316801291809"
+            checksum: "53e73b019365d70d83e980b1ed9febff2a7e61af9a6d868bb1ea775ad9bf10ef"
         ),
         binaryTarget(
             name: "MoltenVK",
             localPath: "MoltenVK.xcframework",
-            checksum: "8a14d9b134d9a0e35470f81bfa07c3e7640e3058da17562363c99e9f1ea77dfc"
+            checksum: "ace826aa9f4b46e0fa18d0bdcb9e42cece8e55115733a3487988be3d9cd64b82"
         ),
         binaryTarget(
             name: "VulkanValidationIOS",
             localPath: "VulkanValidation-ios.xcframework",
-            checksum: "107d298c5eca37e6e518d6f7ca8569fe58695049ff099fd75d064c7264b2773e"
+            checksum: "a45e912534826698fd22c81ffacb96ecc9353bc30b5af081841a569153c29ee5"
         ),
         binaryTarget(
             name: "VulkanValidationMacOS",
             localPath: "VulkanValidation-macos.xcframework",
-            checksum: "9a9e3274446913d989bcaaf1169ccd69b0ebecbc87938c11eb1413ead42b0e5a"
+            checksum: "1ffd5e51be93c4c3474e9631932a0ac41e11c46d89498f3f3b8826e3976e8df4"
         ),
         .target(
             name: "VulkanDriverMacOSResources",

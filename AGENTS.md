@@ -5,7 +5,7 @@ SwiftPM package that ships the Vulkan loader, KosmicKrisp/MoltenVK drivers, and 
 ## Prerequisites
 
 - macOS 26+, Xcode 27+ with a Swift 6.3+ toolchain, Python 3, Tuist (`brew install --cask tuist`), jq (`brew install jq`; preinstalled on CI runners).
-- Vulkan SDK at `$VULKAN_SDK` matching `Config/config.json` `sdkVersion` (`1.4.363.0`), with the Volk and iOS components (`com.lunarg.vulkan.volk`, `com.lunarg.vulkan.ios`, as installed by CI); KosmicKrisp is included in the core SDK. The variable points at the SDK root or its `.../macOS` platform tree; scripts normalize via `sdk_root()`. Artifact sources use both `$SDK_ROOT/macOS` and `$SDK_ROOT/iOS`.
+- Vulkan SDK at `$VULKAN_SDK` matching `Config/config.json` `sdkVersion` (`1.4.370.0`), with the Volk and iOS components (`com.lunarg.vulkan.volk`, `com.lunarg.vulkan.ios`, as installed by CI); KosmicKrisp is included in the core SDK. The variable points at the SDK root or its `.../macOS` platform tree; scripts normalize via `sdk_root()`. Artifact sources use both `$SDK_ROOT/macOS` and `$SDK_ROOT/iOS`.
 - Nothing is vendored: `Artifacts/`, `Build/`, `Dist/`, `Derived/`, and all xcodeproj/workspace files are generated and gitignored.
 
 ## Commands (all through the Makefile)

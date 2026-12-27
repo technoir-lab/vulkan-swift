@@ -1,5 +1,5 @@
 {
-  "sdkVersion": "1.4.363.0",
+  "sdkVersion": "1.4.370.0",
   "platforms": {
     "macOS": {
       "deploymentTarget": "26.0"
@@ -20,7 +20,7 @@
     {
       "id": "VulkanLoaderMacOS",
       "kind": "vendor-framework",
-      "source": "$SDK_ROOT/macOS/Frameworks/vulkan.framework",
+      "source": "$SDK_ROOT/macOS/lib/vulkan.framework",
       "local": "Artifacts/VulkanLoader-macos.xcframework",
       "licenses": [
         "Vulkan-Loader.txt"
